@@ -7,7 +7,7 @@ This project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
--
+- Update Docker base image to senzingsdk-runtime 4.5.0
 
 ## [0.10.1] - 2026-11-10
 
