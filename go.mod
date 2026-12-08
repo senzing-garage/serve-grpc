@@ -9,7 +9,7 @@ require (
 	github.com/senzing-garage/go-helpers v0.8.0
 	github.com/senzing-garage/go-logging v1.6.0
 	github.com/senzing-garage/go-observing v0.4.0
-	github.com/senzing-garage/init-database v0.9.2
+	github.com/senzing-garage/init-database v0.9.3
 	github.com/senzing-garage/sz-sdk-go v0.16.0
 	github.com/senzing-garage/sz-sdk-go-core v0.10.0
 	github.com/senzing-garage/sz-sdk-proto v0.10.0
