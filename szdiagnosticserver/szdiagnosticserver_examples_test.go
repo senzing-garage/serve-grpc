@@ -4,6 +4,7 @@ package szdiagnosticserver_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/senzing-garage/go-helpers/jsonutil"
@@ -78,7 +79,9 @@ func ExampleSzDiagnosticServer_GetFeature() {
 		fmt.Println(err)
 	}
 
-	fmt.Println(jsonutil.PrettyPrint(response.GetResult(), jsonIndentation))
+	// CULTURE is removed because its value differs between Senzing versions.
+	// See https://github.com/senzing-garage/serve-grpc/issues/699
+	fmt.Println(jsonutil.PrettyPrint(removeFeatureElement(response.GetResult(), "CULTURE"), jsonIndentation))
 	// Output:
 	// {
 	//     "LIB_FEAT_ID": 1,
@@ -95,10 +98,6 @@ func ExampleSzDiagnosticServer_GetFeature() {
 	//         {
 	//             "FELEM_CODE": "GIVEN_NAME",
 	//             "FELEM_VALUE": "Robert"
-	//         },
-	//         {
-	//             "FELEM_CODE": "CULTURE",
-	//             "FELEM_VALUE": "ANGLO"
 	//         },
 	//         {
 	//             "FELEM_CODE": "CATEGORY",
@@ -150,4 +149,47 @@ func ExampleSzDiagnosticServer_Reinitialize() {
 		fmt.Println(err)
 	}
 	// Output:
+}
+
+// ----------------------------------------------------------------------------
+// Helper functions
+// ----------------------------------------------------------------------------
+
+type featureElement struct {
+	FelemCode  string `json:"FELEM_CODE"`
+	FelemValue string `json:"FELEM_VALUE"`
+}
+
+type feature struct {
+	LibFeatID int64            `json:"LIB_FEAT_ID"`
+	FtypeCode string           `json:"FTYPE_CODE"`
+	Elements  []featureElement `json:"ELEMENTS"`
+}
+
+// removeFeatureElement returns the GetFeature JSON without the element whose FELEM_CODE is felemCode.
+// If the JSON cannot be parsed, it is returned unchanged.
+func removeFeatureElement(jsonText string, felemCode string) string {
+	var parsed feature
+
+	err := json.Unmarshal([]byte(jsonText), &parsed)
+	if err != nil {
+		return jsonText
+	}
+
+	elements := make([]featureElement, 0, len(parsed.Elements))
+
+	for _, element := range parsed.Elements {
+		if element.FelemCode != felemCode {
+			elements = append(elements, element)
+		}
+	}
+
+	parsed.Elements = elements
+
+	result, err := json.Marshal(parsed)
+	if err != nil {
+		return jsonText
+	}
+
+	return string(result)
 }
